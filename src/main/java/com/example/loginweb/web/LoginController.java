@@ -85,7 +85,7 @@ public class LoginController {
             return null;
         }
         String value = redirect.trim();
-        if (!value.startsWith("/") || value.startsWith("//") || value.contains("..")
+        if (!value.startsWith("/") || value.startsWith("//") || value.split("\\?", 2)[0].contains("..")
                 || value.chars().anyMatch(c -> c < 0x20 || c > 0x7E || c == '\\' || c == '{' || c == '}')) {
             return null;
         }

@@ -164,6 +164,16 @@ class LoginFlowTest {
     }
 
     @Test
+    void loginKeepsQueryStringOfRedirectedPage() throws Exception {
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "/game?note=a..b"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/game?note=a..b"));
+    }
+
+    @Test
     void loginReplacesAnExistingSession() throws Exception {
         MockHttpSession oldSession = new MockHttpSession();
 
