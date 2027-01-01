@@ -171,6 +171,13 @@ class LoginFlowTest {
                         .param("redirect", "/game?note=a..b"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/game?note=a..b"));
+
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "/game#sec..1"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/game#sec..1"));
     }
 
     @Test
