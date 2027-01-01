@@ -192,7 +192,7 @@ class LoginFlowTest {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(SessionKeys.LOGIN_USER, "demo");
 
-        mockMvc.perform(get("/game").session(session))
+        String body = mockMvc.perform(get("/game").session(session))
                 .andExpect(status().isOk())
                 .andExpect(view().name("game"))
                 .andExpect(content().string(containsString("id=\"board\"")))
@@ -207,7 +207,12 @@ class LoginFlowTest {
                 .andExpect(content().string(containsString("id=\"score\"")))
                 .andExpect(content().string(containsString("id=\"progress\"")))
                 .andExpect(content().string(containsString("id=\"best\"")))
-                .andExpect(content().string(containsString("/js/snake-rules.js")));
+                .andReturn().getResponse().getContentAsString();
+
+        // snake.js reads SnakeRules at load, so the rules script has to come first.
+        int rules = body.indexOf("/js/snake-rules.js");
+        assertThat(rules).isNotNegative();
+        assertThat(body.indexOf("/js/snake.js")).isGreaterThan(rules);
     }
 
     @Test
