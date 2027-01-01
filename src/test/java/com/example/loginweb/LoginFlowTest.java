@@ -1,0 +1,157 @@
+package com.example.loginweb;
+
+import com.example.loginweb.web.SessionKeys;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class LoginFlowTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void homeRedirectsToLoginWhenNotAuthenticated() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?redirect=%2F"));
+    }
+
+    @Test
+    void loginPageRenders() throws Exception {
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("login"))
+                .andExpect(content().string(containsString("账号登录")));
+    }
+
+    @Test
+    void loginWithValidCredentialsStartsSession() throws Exception {
+        MvcResult result = mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"))
+                .andReturn();
+
+        MockHttpSession session = (MockHttpSession) result.getRequest().getSession(false);
+        assertThat(session).isNotNull();
+        assertThat(session.getAttribute(SessionKeys.LOGIN_USER)).isEqualTo("demo");
+    }
+
+    @Test
+    void loginWithWrongPasswordShowsError() throws Exception {
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "wrong"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("login"))
+                .andExpect(model().attribute("error", "用户名或密码错误"))
+                .andExpect(model().attribute("username", "demo"));
+    }
+
+    @Test
+    void loginRejectsBlankCredentials() throws Exception {
+        mockMvc.perform(post("/login")
+                        .param("username", "  ")
+                        .param("password", ""))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("error", "请输入用户名和密码"));
+    }
+
+    @Test
+    void homeRendersForAuthenticatedSession() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(SessionKeys.LOGIN_USER, "demo");
+
+        mockMvc.perform(get("/").session(session))
+                .andExpect(status().isOk())
+                .andExpect(view().name("home"))
+                .andExpect(content().string(containsString("demo")));
+    }
+
+    @Test
+    void logoutInvalidatesSession() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(SessionKeys.LOGIN_USER, "demo");
+
+        mockMvc.perform(post("/logout").session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?logout"));
+
+        assertThat(session.isInvalid()).isTrue();
+    }
+
+    @Test
+    void loginReturnsToRequestedPage() throws Exception {
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "/report"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/report"));
+    }
+
+    @Test
+    void loginIgnoresExternalRedirect() throws Exception {
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "https://evil.example.com"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+    }
+
+    @Test
+    void gamePageRequiresLogin() throws Exception {
+        mockMvc.perform(get("/game"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?redirect=%2Fgame"));
+    }
+
+    @Test
+    void gamePageRendersForAuthenticatedSession() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(SessionKeys.LOGIN_USER, "demo");
+
+        mockMvc.perform(get("/game").session(session))
+                .andExpect(status().isOk())
+                .andExpect(view().name("game"))
+                .andExpect(content().string(containsString("id=\"board\"")))
+                .andExpect(content().string(containsString("id=\"levelSelect\"")))
+                .andExpect(content().string(containsString("id=\"speedSelect\"")));
+    }
+
+    @Test
+    void gameScriptIsServedWithoutLogin() throws Exception {
+        mockMvc.perform(get("/js/snake.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/javascript"));
+    }
+
+    @Test
+    void homePageLinksToGame() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(SessionKeys.LOGIN_USER, "demo");
+
+        mockMvc.perform(get("/").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"/game\"")));
+    }
+}

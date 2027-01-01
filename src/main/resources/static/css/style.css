@@ -1,0 +1,124 @@
+* {
+    box-sizing: border-box;
+}
+
+body.auth-page {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+    color: #1f2937;
+}
+
+.auth-page .card {
+    width: 100%;
+    max-width: 380px;
+    padding: 36px 32px 32px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+}
+
+.auth-page .card h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.auth-page .subtitle {
+    margin: 0 0 24px;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.auth-page label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.auth-page input {
+    width: 100%;
+    margin-bottom: 18px;
+    padding: 11px 14px;
+    font-size: 14px;
+    color: inherit;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.auth-page input:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, .18);
+}
+
+.auth-page button {
+    width: 100%;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    background: #4f46e5;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .15s;
+}
+
+.auth-page button:hover {
+    background: #4338ca;
+}
+
+.auth-page button.secondary {
+    background: #ef4444;
+}
+
+.auth-page button.secondary:hover {
+    background: #dc2626;
+}
+
+.auth-page .alert {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    font-size: 13px;
+    border-radius: 8px;
+}
+
+.auth-page .alert.error {
+    color: #991b1b;
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+}
+
+.auth-page .alert.success {
+    color: #166534;
+    background: #dcfce7;
+    border: 1px solid #bbf7d0;
+}
+
+.auth-page .button-link {
+    display: block;
+    margin-bottom: 12px;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    color: #ffffff;
+    background: #0ea5e9;
+    border-radius: 10px;
+    transition: background .15s;
+}
+
+.auth-page .button-link:hover {
+    background: #0284c7;
+}
+
