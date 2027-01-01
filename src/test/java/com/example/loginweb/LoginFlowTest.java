@@ -173,6 +173,16 @@ class LoginFlowTest {
     }
 
     @Test
+    void gamePageWithMatrixParamsStillRendersGame() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(SessionKeys.LOGIN_USER, "demo");
+
+        mockMvc.perform(get("/game;v=1").session(session))
+                .andExpect(status().isOk())
+                .andExpect(view().name("game"));
+    }
+
+    @Test
     void gameScriptIsServedWithoutLogin() throws Exception {
         mockMvc.perform(get("/js/snake.js"))
                 .andExpect(status().isOk())
