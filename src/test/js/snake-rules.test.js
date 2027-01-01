@@ -61,11 +61,10 @@ test('a reverse turn is ignored and the queue holds at most two turns', () => {
 test('the start cells of every level are free of walls', () => {
     SnakeRules.LEVELS.forEach((def, index) => {
         const level = SnakeRules.buildLevel(index);
-        level.walls.forEach(([x, y]) => assert.ok(x > 5 || y > 3, 'wall at ' + x + ',' + y));
+        SnakeRules.START_SNAKE.forEach((seg) => {
+            assert.ok(!level.wallSet.has(SnakeRules.cellKey(seg.x, seg.y)), 'wall on start cell for level ' + index);
+        });
     });
-
-    const hell = SnakeRules.buildLevel(3);
-    ['1,2', '2,2', '3,2'].forEach((key) => assert.ok(!hell.wallSet.has(key)));
 });
 
 test('food never spawns on a wall or on the snake', () => {

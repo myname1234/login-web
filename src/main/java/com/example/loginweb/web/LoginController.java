@@ -76,15 +76,16 @@ public class LoginController {
      * Only allow same-site relative paths, never protocol-relative or absolute URLs.
      * Anything outside printable ASCII is rejected as well: browsers strip tabs and
      * newlines before parsing ("/\t/evil.example.com" becomes a link to another site),
-     * Spring expands {..} in a redirect target as a template variable (500), and Tomcat
-     * drops a Location header that holds characters above U+00FF.
+     * Spring expands {..} in a redirect target as a template variable (500), Tomcat
+     * drops a Location header that holds characters above U+00FF, and Tomcat throws when
+     * a ".." segment would leave the site (500).
      */
     private String safeRedirect(String redirect) {
         if (redirect == null || redirect.isBlank()) {
             return null;
         }
         String value = redirect.trim();
-        if (!value.startsWith("/") || value.startsWith("//")
+        if (!value.startsWith("/") || value.startsWith("//") || value.contains("..")
                 || value.chars().anyMatch(c -> c < 0x20 || c > 0x7E || c == '\\' || c == '{' || c == '}')) {
             return null;
         }

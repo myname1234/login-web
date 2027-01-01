@@ -154,6 +154,13 @@ class LoginFlowTest {
                         .param("redirect", "/中文"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/"));
+
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "/../"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
     }
 
     @Test
@@ -190,7 +197,8 @@ class LoginFlowTest {
                 .andExpect(view().name("game"))
                 .andExpect(content().string(containsString("id=\"board\"")))
                 .andExpect(content().string(containsString("id=\"levelSelect\"")))
-                .andExpect(content().string(containsString("id=\"speedSelect\"")));
+                .andExpect(content().string(containsString("id=\"speedSelect\"")))
+                .andExpect(content().string(containsString("/js/snake-rules.js")));
     }
 
     @Test
@@ -205,6 +213,10 @@ class LoginFlowTest {
 
     @Test
     void gameScriptIsServedWithoutLogin() throws Exception {
+        mockMvc.perform(get("/js/snake-rules.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/javascript"));
+
         mockMvc.perform(get("/js/snake.js"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("text/javascript"));

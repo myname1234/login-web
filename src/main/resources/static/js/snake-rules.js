@@ -2,6 +2,7 @@ const SnakeRules = (() => {
     'use strict';
 
     const START_ZONE = { maxX: 5, maxY: 3 };
+    const START_SNAKE = [{ x: 3, y: 2 }, { x: 2, y: 2 }, { x: 1, y: 2 }];
 
     const cellKey = (x, y) => x + ',' + y;
 
@@ -88,7 +89,7 @@ const SnakeRules = (() => {
     }
 
     function newRound(level, random = Math.random) {
-        const snake = [{ x: 3, y: 2 }, { x: 2, y: 2 }, { x: 1, y: 2 }];
+        const snake = START_SNAKE.map((seg) => ({ x: seg.x, y: seg.y }));
         return {
             snake,
             dir: { x: 1, y: 0 },
@@ -135,7 +136,7 @@ const SnakeRules = (() => {
         return 'running';
     }
 
-    return { LEVELS, cellKey, buildLevel, newRound, placeFood, queueDirection, step };
+    return { LEVELS, START_SNAKE, cellKey, buildLevel, newRound, placeFood, queueDirection, step };
 })();
 
 if (typeof module === 'object' && module.exports) {
