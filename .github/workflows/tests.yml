@@ -19,4 +19,4 @@ jobs:
         with:
           node-version: '22'
       - run: mvn -B test
-      - run: node --test src/test/js/
+      - run: node --test "src/test/js/*.test.js"

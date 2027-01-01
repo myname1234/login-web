@@ -54,7 +54,7 @@ mvn spring-boot:run
 
 ```bash
 mvn test                                # 页面与会话流程
-node --test src/test/js/                # 贪吃蛇规则（需要 Node 18+）
+node --test "src/test/js/*.test.js"     # 贪吃蛇规则（需要 Node 22+）
 ```
 
 ## 打包
