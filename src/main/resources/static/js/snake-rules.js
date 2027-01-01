@@ -62,7 +62,6 @@ const SnakeRules = (() => {
 
         return {
             index,
-            name: def.name,
             desc: def.desc,
             cols: def.cols,
             rows: def.rows,
@@ -88,13 +87,13 @@ const SnakeRules = (() => {
         return { x: pick[0], y: pick[1] };
     }
 
-    function newRound(level, random = Math.random) {
+    function newRound(level) {
         const snake = START_SNAKE.map((seg) => ({ x: seg.x, y: seg.y }));
         return {
             snake,
             dir: { x: 1, y: 0 },
             queue: [],
-            food: placeFood(level, snake, random),
+            food: placeFood(level, snake),
             eaten: 0,
             score: 0
         };
