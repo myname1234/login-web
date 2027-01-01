@@ -48,6 +48,16 @@ test('a reverse turn is ignored and the queue holds at most two turns', () => {
     assert.deepStrictEqual(round.queue, [{ x: 0, y: 1 }, { x: -1, y: 0 }]);
 });
 
+test('the start cells of every level are free of walls', () => {
+    SnakeRules.LEVELS.forEach((def, index) => {
+        const level = SnakeRules.buildLevel(index);
+        level.walls.forEach(([x, y]) => assert.ok(x > 5 || y > 3, 'wall at ' + x + ',' + y));
+    });
+
+    const hell = SnakeRules.buildLevel(3);
+    ['1,2', '2,2', '3,2'].forEach((key) => assert.ok(!hell.wallSet.has(key)));
+});
+
 test('food never spawns on a wall or on the snake', () => {
     const level = SnakeRules.buildLevel(3);
     const round = SnakeRules.newRound(level);
