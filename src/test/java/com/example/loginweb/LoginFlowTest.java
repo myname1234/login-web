@@ -140,6 +140,20 @@ class LoginFlowTest {
                         .param("redirect", "//evil.example.com"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/"));
+
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "/{x}"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "/中文"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
     }
 
     @Test

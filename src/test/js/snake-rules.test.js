@@ -33,6 +33,16 @@ test('moving into the cell the tail leaves keeps the snake alive', () => {
     assert.strictEqual(round.snake.length, 4);
 });
 
+test('biting your own body ends the round', () => {
+    const level = SnakeRules.buildLevel(0);
+    const round = SnakeRules.newRound(level);
+    round.snake = [{ x: 2, y: 1 }, { x: 2, y: 2 }, { x: 1, y: 2 }, { x: 1, y: 1 }];
+    round.dir = { x: 0, y: 1 };
+    round.food = { x: 0, y: 0 };
+
+    assert.strictEqual(SnakeRules.step(round, level), 'dead');
+});
+
 test('a reverse turn is ignored and the queue holds at most two turns', () => {
     const level = SnakeRules.buildLevel(0);
     const round = SnakeRules.newRound(level);
