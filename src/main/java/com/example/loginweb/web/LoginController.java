@@ -72,13 +72,17 @@ public class LoginController {
         return "redirect:/login?logout";
     }
 
-    /** Only allow same-site relative paths, never protocol-relative or absolute URLs. */
+    /**
+     * Only allow same-site relative paths, never protocol-relative or absolute URLs.
+     * Control characters are rejected too: browsers strip tabs and newlines before parsing,
+     * so "/\t/evil.example.com" would turn into a link to another site.
+     */
     private String safeRedirect(String redirect) {
         if (redirect == null || redirect.isBlank()) {
             return null;
         }
         String value = redirect.trim();
-        if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
+        if (!value.startsWith("/") || value.startsWith("//") || value.chars().anyMatch(c -> c < 0x20 || c == '\\')) {
             return null;
         }
         return value;

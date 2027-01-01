@@ -119,6 +119,40 @@ class LoginFlowTest {
     }
 
     @Test
+    void loginIgnoresRedirectHidingAnotherHost() throws Exception {
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "/\t/evil.example.com"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "/\\evil.example.com"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+    }
+
+    @Test
+    void loginReplacesAnExistingSession() throws Exception {
+        MockHttpSession oldSession = new MockHttpSession();
+
+        MvcResult result = mockMvc.perform(post("/login")
+                        .session(oldSession)
+                        .param("username", "demo")
+                        .param("password", "123456"))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+
+        assertThat(oldSession.isInvalid()).isTrue();
+        MockHttpSession newSession = (MockHttpSession) result.getRequest().getSession(false);
+        assertThat(newSession).isNotNull().isNotSameAs(oldSession);
+        assertThat(newSession.getAttribute(SessionKeys.LOGIN_USER)).isEqualTo("demo");
+    }
+
+    @Test
     void gamePageRequiresLogin() throws Exception {
         mockMvc.perform(get("/game"))
                 .andExpect(status().is3xxRedirection())
