@@ -198,6 +198,15 @@ class LoginFlowTest {
                 .andExpect(content().string(containsString("id=\"board\"")))
                 .andExpect(content().string(containsString("id=\"levelSelect\"")))
                 .andExpect(content().string(containsString("id=\"speedSelect\"")))
+                .andExpect(content().string(containsString("id=\"overlay\"")))
+                .andExpect(content().string(containsString("id=\"overlayTitle\"")))
+                .andExpect(content().string(containsString("id=\"overlayText\"")))
+                .andExpect(content().string(containsString("id=\"startBtn\"")))
+                .andExpect(content().string(containsString("id=\"nextBtn\"")))
+                .andExpect(content().string(containsString("id=\"levelDesc\"")))
+                .andExpect(content().string(containsString("id=\"score\"")))
+                .andExpect(content().string(containsString("id=\"progress\"")))
+                .andExpect(content().string(containsString("id=\"best\"")))
                 .andExpect(content().string(containsString("/js/snake-rules.js")));
     }
 
