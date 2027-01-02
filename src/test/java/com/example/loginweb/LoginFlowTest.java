@@ -119,6 +119,85 @@ class LoginFlowTest {
     }
 
     @Test
+    void loginIgnoresRedirectHidingAnotherHost() throws Exception {
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "/\t/evil.example.com"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "/\\evil.example.com"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "//evil.example.com"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "/{x}"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "/中文"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "/../"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+    }
+
+    @Test
+    void loginKeepsQueryStringOfRedirectedPage() throws Exception {
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "/game?note=a..b"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/game?note=a..b"));
+
+        mockMvc.perform(post("/login")
+                        .param("username", "demo")
+                        .param("password", "123456")
+                        .param("redirect", "/game#sec..1"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/game#sec..1"));
+    }
+
+    @Test
+    void loginReplacesAnExistingSession() throws Exception {
+        MockHttpSession oldSession = new MockHttpSession();
+
+        MvcResult result = mockMvc.perform(post("/login")
+                        .session(oldSession)
+                        .param("username", "demo")
+                        .param("password", "123456"))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+
+        assertThat(oldSession.isInvalid()).isTrue();
+        MockHttpSession newSession = (MockHttpSession) result.getRequest().getSession(false);
+        assertThat(newSession).isNotNull().isNotSameAs(oldSession);
+        assertThat(newSession.getAttribute(SessionKeys.LOGIN_USER)).isEqualTo("demo");
+    }
+
+    @Test
     void gamePageRequiresLogin() throws Exception {
         mockMvc.perform(get("/game"))
                 .andExpect(status().is3xxRedirection())
@@ -130,16 +209,45 @@ class LoginFlowTest {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(SessionKeys.LOGIN_USER, "demo");
 
-        mockMvc.perform(get("/game").session(session))
+        String body = mockMvc.perform(get("/game").session(session))
                 .andExpect(status().isOk())
                 .andExpect(view().name("game"))
                 .andExpect(content().string(containsString("id=\"board\"")))
                 .andExpect(content().string(containsString("id=\"levelSelect\"")))
-                .andExpect(content().string(containsString("id=\"speedSelect\"")));
+                .andExpect(content().string(containsString("id=\"speedSelect\"")))
+                .andExpect(content().string(containsString("id=\"overlay\"")))
+                .andExpect(content().string(containsString("id=\"overlayTitle\"")))
+                .andExpect(content().string(containsString("id=\"overlayText\"")))
+                .andExpect(content().string(containsString("id=\"startBtn\"")))
+                .andExpect(content().string(containsString("id=\"nextBtn\"")))
+                .andExpect(content().string(containsString("id=\"levelDesc\"")))
+                .andExpect(content().string(containsString("id=\"score\"")))
+                .andExpect(content().string(containsString("id=\"progress\"")))
+                .andExpect(content().string(containsString("id=\"best\"")))
+                .andReturn().getResponse().getContentAsString();
+
+        // snake.js reads SnakeRules at load, so the rules script has to come first.
+        int rules = body.indexOf("/js/snake-rules.js");
+        assertThat(rules).isNotNegative();
+        assertThat(body.indexOf("/js/snake.js")).isGreaterThan(rules);
+    }
+
+    @Test
+    void gamePageWithMatrixParamsStillRendersGame() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(SessionKeys.LOGIN_USER, "demo");
+
+        mockMvc.perform(get("/game;v=1").session(session))
+                .andExpect(status().isOk())
+                .andExpect(view().name("game"));
     }
 
     @Test
     void gameScriptIsServedWithoutLogin() throws Exception {
+        mockMvc.perform(get("/js/snake-rules.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/javascript"));
+
         mockMvc.perform(get("/js/snake.js"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("text/javascript"));

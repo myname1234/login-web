@@ -53,7 +53,8 @@ mvn spring-boot:run
 ## 测试
 
 ```bash
-mvn test
+mvn test                                # 页面与会话流程
+node --test "src/test/js/*.test.js"     # 贪吃蛇规则（需要 Node 22+）
 ```
 
 ## 打包
@@ -72,14 +73,14 @@ src/main/java/com/example/loginweb
 ├── service/UserService.java      内存用户与密码校验
 └── web
     ├── LoginController.java      GET/POST /login, POST /logout
-    ├── HomeController.java       GET / 首页
-    ├── GameController.java       GET /game 游戏页
+    ├── HomeController.java       GET / 首页、GET /game 游戏页
     ├── LoginInterceptor.java     未登录访问受保护页面时跳转登录
     └── SessionKeys.java          会话键常量
 src/main/resources
 ├── templates/login.html, home.html, game.html
 ├── static/css/style.css, game.css
-├── static/js/snake.js            贪吃蛇游戏逻辑
+├── static/js/snake-rules.js      贪吃蛇规则（关卡、移动、食物、过关判定）
+├── static/js/snake.js            贪吃蛇页面：绘制、输入、循环
 └── application.properties
 ```
 
